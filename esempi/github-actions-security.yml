@@ -1,0 +1,56 @@
+# Esempio di integrazione in GitHub Actions: scansione dipendenze + SBOM + segreti + GATE.
+# Copia questo file in .github/workflows/ del repository DA PROTEGGERE (il repo del cliente).
+# Il codice del cliente viene messo in src/, lo strumento in luigi/, e si scansiona SOLO src/.
+# Sostituisci OWNER/REPO e il ref fissato con quelli dello strumento pubblicato.
+
+name: Security check (dependencies + secrets)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del codice da proteggere (in src/)
+        uses: actions/checkout@v4.2.2
+        with:
+          path: src
+
+      - name: Checkout dello strumento (in luigi/)
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: OWNER/REPO        # <-- repo dello strumento pubblicato
+          ref: 0000000000000000000000000000000000000000  # <-- SHA fissato
+          path: luigi
+
+      - name: Setup Python
+        uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: Install scanners (versioni fissate)
+        run: |
+          set -euo pipefail
+          TRIVY=0.76.2 SYFT=1.57.2 GITLEAKS=8.30.1
+          curl -sfL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY}/trivy_${TRIVY}_Linux-64bit.tar.gz" -o trivy.tgz
+          tar xzf trivy.tgz trivy && sudo install -m755 trivy /usr/local/bin/
+          curl -sfL "https://github.com/anchore/syft/releases/download/v${SYFT}/syft_${SYFT}_linux_amd64.tar.gz" -o syft.tgz
+          tar xzf syft.tgz syft && sudo install -m755 syft /usr/local/bin/
+          curl -sfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS}/gitleaks_${GITLEAKS}_linux_x64.tar.gz" -o gl.tgz
+          tar xzf gl.tgz gitleaks && sudo install -m755 gitleaks /usr/local/bin/
+          trivy fs --download-db-only
+          # In produzione: verificare lo SHA-256 di ogni tarball (vedi README) prima di installare.
+
+      - name: Scan (solo il codice del cliente in src/)
+        run: PYTHONPATH=luigi python -m app.luigi scansiona src --out luigi-out
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4.4.3
+        with:
+          name: security-report
+          path: luigi-out/
+
+      - name: Gate (fallisce sopra 'alta' o su un segreto; esce 2 se la scansione non è valida)
+        run: PYTHONPATH=luigi python -m app.luigi gate --report luigi-out/report.json --soglia alta

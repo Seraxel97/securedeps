@@ -1,0 +1,107 @@
+"""Rapporto di check-up stampabile per il cliente: HTML chiaro, autoportante, dal database in SOLA LETTURA."""
+
+from __future__ import annotations
+
+import json
+from html import escape as e
+from pathlib import Path
+
+ORDINE = ("critica", "alta", "media", "bassa", "info")  # gravità, più grave prima
+
+VERIFICA = {
+    "porta_esposta": "Verificare se il servizio in ascolto su tutte le interfacce è previsto e se deve essere raggiungibile dalla rete.",
+    "nuovo_servizio": "Verificare se il servizio comparso dopo la prima rilevazione è previsto e necessario.",
+    "nuovo_suid": "Verificare se il file con bit SUID è previsto (pacchetto di sistema) e chi lo ha installato.",
+    "uid0": "Verificare se l'utente con UID 0 è previsto: normalmente solo root lo ha.",
+    "nuovo_utente": "Verificare se l'utente con shell di login è previsto e chi lo ha creato.",
+    "nuova_voce_cron": "Verificare se l'attività pianificata è prevista e quale programma esegue.",
+    "nuova_voce_avvio": "Verificare se il programma di avvio automatico è previsto.",
+    "spazio": "Verificare lo spazio libero sul volume e cosa lo occupa.",
+    "ram": "Verificare quali processi usano la memoria e se il carico è atteso.",
+    "swap": "Verificare se l'uso dello swap è atteso per il carico di lavoro.",
+    "temperatura": "Verificare ventole, polvere e carico; confrontare con i limiti del produttore.",
+    "salute_disco": "Verificare lo stato del disco con strumenti del produttore e controllare che i backup siano recenti.",
+    "pendenti": "Verificare gli aggiornamenti in sospeso e pianificarne l'installazione.",
+    "cve": "Verificare se il pacchetto è in uso e se esiste una versione corretta da installare.",
+    "infetto": "Verificare il file indicato (anche con un secondo strumento) prima di qualsiasi azione.",
+    "regola": "Verificare il file indicato: la corrispondenza a una regola è un indizio, non una prova.",
+}
+GENERICO = "Verificare se questo elemento è previsto e necessario."
+LIMITI = (
+    "Check-up in sola lettura, eseguito senza privilegi di amministratore: SecureDeps non modifica il sistema.",
+    "Non è una certificazione né un audit di conformità.",
+    "I numeri riportati non garantiscono la sicurezza del sistema.",
+    "Alcune aree possono non essere state valutate (vedi sezione dedicata): su di esse non si può concludere nulla.",
+    "Gli indizi (natura «dedotto») richiedono una verifica umana; possono essere falsi positivi.",
+    "Il rapporto fotografa i dati al momento indicato e non contiene promesse sul futuro.",
+)
+CSS = ("body{font:14px/1.5 Georgia,serif;color:#111;background:#fff;max-width:820px;margin:24px auto;padding:0 16px}"
+       "h1{font-size:24px;margin:0}h2{font-size:17px;border-bottom:1px solid #999;padding-bottom:3px;margin-top:28px}"
+       "h3{font-size:14px;margin:0 0 4px}.m{color:#555;font-size:12px}table{border-collapse:collapse;width:100%}"
+       "td,th{border:1px solid #bbb;padding:4px 8px;text-align:left}th{background:#eee}.nv{font-weight:bold;color:#8a1c1c}"
+       ".r{border:1px solid #bbb;border-left:5px solid #666;padding:8px 12px;margin:8px 0;page-break-inside:avoid}"
+       ".critica,.alta{border-left-color:#b00020}.media{border-left-color:#d98200}.bassa{border-left-color:#2a6fb0}"
+       ".idx{border:1px solid #bbb;padding:8px 12px;background:#f6f6f6;font-size:13px}footer{margin-top:32px;font-size:12px;color:#555}"
+       "@media print{body{margin:0;max-width:none}}")
+
+
+def genera_scansione(dati: dict, out: Path) -> tuple[Path, Path]:
+    """Scrive out/report.json e out/report.html per una singola scansione. Ritorna i due percorsi."""
+    out.mkdir(parents=True, exist_ok=True)
+    j = out / "report.json"
+    j.write_text(json.dumps(dati, ensure_ascii=False, indent=2), encoding="utf-8")
+    h = out / "report.html"
+    h.write_text(_html_scansione(dati), encoding="utf-8")
+    return j, h
+
+
+def _html_scansione(d: dict) -> str:
+    s, r, tr = d["scansione"], d["riepilogo"], d["scansione"]["trivy"]
+    sb = s.get("sbom", {})
+    sg = s.get("segreti", {})
+    sbom_valore = (f"{sb['componenti']} componenti · {sb['file']}" if sb.get("file")
+                   else sb.get("nota") or "non generata")
+    segreti_valore = (f"{sg['trovati']} trovati" if sg.get("disponibile")
+                      else sg.get("nota") or "non eseguita")
+    meta = "".join(f"<tr><th>{e(k)}</th><td>{e(str(v))}</td></tr>" for k, v in (
+        ("Percorso scansionato", s["percorso"]),
+        ("Data e ora", s["data"]),
+        ("Versione Trivy", tr["versione"] or "non disponibile"),
+        ("Database vulnerabilità", tr["db"] or "non disponibile"),
+        ("Versione Syft", sb.get("versione") or "non disponibile"),
+        ("SBOM CycloneDX", sbom_valore),
+        ("Scansione segreti (Gitleaks)", f"{segreti_valore}" + (f" · v{sg['versione']}" if sg.get("versione") else "")),
+        ("Comandi usati", " · ".join(s["comandi"])),
+    ))
+    seg_righe = "".join(
+        f'<tr><td>{e(str(x.get("regola", "")))}</td><td>{e(str(x.get("file", "")))}</td>'
+        f'<td>{e(str(x.get("riga", "")))}</td></tr>' for x in sg.get("reperti", []))
+    conta = "".join(f"<tr><td>{g}</td><td>{r.get(g, 0)}</td></tr>" for g in ORDINE)
+    righe = "".join(
+        f'<tr><td class="{e(x["gravita"])}">{e(x["gravita"])}</td><td>{e(x["pacchetto"])}</td>'
+        f'<td>{e(x["cve"])}</td><td>{e(x["versione_installata"])}</td>'
+        f'<td>{e(x["fix"]) or "nessuna"}</td><td>{e(x["azione"])}</td></tr>'
+        for x in d["riscontri"])
+    nota = f'<p class="nv">Nota: {e(s["nota"])}</p>' if s.get("nota") else ""
+    corpo = (
+        '<h1>Rapporto di scansione vulnerabilità</h1>'
+        f'<p class="m">Generato da SecureDeps · {e(s["data"])}</p>'
+        f'<h2>Dati della scansione</h2><table>{meta}</table>{nota}'
+        f'<h2>Riscontri per gravità ({r.get("totale", 0)} in totale)</h2>'
+        f'<table><tr><th>Gravità</th><th>Numero</th></tr>{conta}</table>'
+        '<h2>Dettaglio dei riscontri</h2>'
+        + (f'<table><tr><th>Gravità</th><th>Pacchetto</th><th>CVE</th><th>Installata</th>'
+           f'<th>Corretta</th><th>Azione consigliata</th></tr>{righe}</table>'
+           if d["riscontri"] else '<p>Nessun riscontro.</p>')
+        + '<h2>Segreti rilevati</h2>'
+        + (f'<table><tr><th>Regola</th><th>File</th><th>Riga</th></tr>{seg_righe}</table>'
+           '<p class="m">I valori dei segreti non sono mai inclusi nel rapporto.</p>'
+           if seg_righe else f'<p>{e(sg.get("nota") or "scansione segreti non eseguita")}.</p>')
+        + '<h2>Limiti</h2><ul>'
+        '<li>Scansione in sola lettura, eseguita senza accesso alla rete e senza aggiornare il database delle vulnerabilità.</li>'
+        '<li>Il risultato dipende dalle versioni di Trivy e del suo database indicate sopra.</li>'
+        '<li>Non è una certificazione né un audit di conformità.</li></ul>'
+        '<footer>Generato da SecureDeps — strumento di check-up. Rapporto in sola lettura.</footer>')
+    return (f'<!doctype html><html lang="it"><head><meta charset="utf-8">'
+            f'<title>Rapporto di scansione vulnerabilità</title><style>{CSS}</style></head>'
+            f'<body>{corpo}</body></html>')

@@ -1,0 +1,29 @@
+# Configurazione Luigi: pesi del punteggio e soglie di freschezza (dichiarati a priori).
+
+[pesi]            # penalità per riscontro aperto, per gravità
+info = 0
+bassa = 1
+media = 3
+alta = 8
+critica = 20
+
+[tetto]           # penalità massima attribuibile a un singolo reparto
+default = 30
+vulnerabilita = 40   # le CVE sono tante: tetto più alto, il peso per gravità resta quello di [pesi]
+malware = 30
+
+[freschezza]
+soglia_ore = 48   # oltre questa età i dati di un reparto sono "scaduti" (punteggio incompleto)
+
+[salute]
+ram_percent_warn = 90.0
+swap_percent_warn = 80.0
+
+[inventario]
+udp_effimere_sopra = 32768   # UDP da questa porta in su senza processo noto = effimera, non è un riscontro
+
+[vulnerabilita]
+percorso = "/"               # radice scansionata da `trivy fs` (DB già presente: mai scaricato da Luigi)
+
+[malware]
+percorso = "~"               # cartella scansionata da ClamAV/YARA (solo lettura; database firme mai scaricato da Luigi)
