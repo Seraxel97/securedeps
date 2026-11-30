@@ -1,0 +1,4 @@
+# Configurazione SecureDeps.
+
+[vulnerabilita]
+percorso = "."   # predefinito se `trivy fs` è chiamato senza percorso (la CLI lo passa sempre; DB mai scaricato)

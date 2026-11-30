@@ -1,6 +1,6 @@
 # Esempio di integrazione in GitHub Actions: scansione dipendenze + SBOM + segreti + GATE.
 # Copia questo file in .github/workflows/ del repository DA PROTEGGERE (il repo del cliente).
-# Il codice del cliente viene messo in src/, lo strumento in luigi/, e si scansiona SOLO src/.
+# Il codice del cliente viene messo in src/, lo strumento in securedeps/, e si scansiona SOLO src/.
 # Sostituisci Seraxel97/securedeps e il ref fissato con quelli dello strumento pubblicato.
 
 name: Security check (dependencies + secrets)
@@ -18,12 +18,12 @@ jobs:
         with:
           path: src
 
-      - name: Checkout dello strumento (in luigi/)
+      - name: Checkout dello strumento (in securedeps/)
         uses: actions/checkout@v4.2.2
         with:
           repository: Seraxel97/securedeps        # <-- repo dello strumento pubblicato
           ref: 2916302c310c36a54b4e9cc29c0c0fcc9449344f  # <-- SHA fissato
-          path: luigi
+          path: securedeps
 
       - name: Setup Python
         uses: actions/setup-python@v5.3.0
@@ -44,13 +44,13 @@ jobs:
           # In produzione: verificare lo SHA-256 di ogni tarball (vedi README) prima di installare.
 
       - name: Scan (solo il codice del cliente in src/)
-        run: PYTHONPATH=luigi python -m app.luigi scansiona src --out luigi-out
+        run: PYTHONPATH=securedeps python -m app.luigi scansiona src --out securedeps-out
 
       - name: Upload report
         uses: actions/upload-artifact@v4.4.3
         with:
           name: security-report
-          path: luigi-out/
+          path: securedeps-out/
 
       - name: Gate (fallisce sopra 'alta' o su un segreto; esce 2 se la scansione non è valida)
-        run: PYTHONPATH=luigi python -m app.luigi gate --report luigi-out/report.json --soglia alta
+        run: PYTHONPATH=securedeps python -m app.luigi gate --report securedeps-out/report.json --soglia alta

@@ -1,4 +1,4 @@
-"""Test di `luigi scansiona`: percorso arbitrario, report JSON/HTML, versioni, casi limite."""
+"""Test di `securedeps scansiona`: percorso arbitrario, report JSON/HTML, versioni, casi limite."""
 
 import json
 import os

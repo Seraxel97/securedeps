@@ -1,4 +1,4 @@
-"""Test della SBOM CycloneDX generata con syft durante `luigi scansiona`."""
+"""Test della SBOM CycloneDX generata con syft durante `securedeps scansiona`."""
 
 import json
 from pathlib import Path

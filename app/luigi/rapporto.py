@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from html import escape as e
 from pathlib import Path
 
@@ -93,6 +94,30 @@ def _gruppi(riscontri: list[dict]) -> list[tuple]:
     return out
 
 
+def _chiave_versione(v: str) -> list:
+    """Chiave d'ordine naturale: '1.10.2' > '1.9'. Numeri e testo non si confrontano mai tra loro."""
+    return [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|[A-Za-z]+", v)]
+
+
+def _sintesi(pkg: str, ver: str, lista: list[dict]) -> str:
+    """Azione riassuntiva: versione minima che chiude tutte le CVE.
+    Per ogni CVE si sceglie la più bassa tra le corrette della stessa major installata (altrimenti la più bassa);
+    per il pacchetto la più alta di queste scelte."""
+    major = (re.findall(r"\d+", ver) or [""])[0]
+    scelte = []
+    for x in lista:
+        cand = sorted((v.strip() for v in (x.get("fix") or "").split(",") if v.strip()), key=_chiave_versione)
+        if cand:
+            stessa = [v for v in cand if (re.findall(r"\d+", v) or [""])[0] == major]
+            scelte.append((stessa or cand)[0])
+    senza = len(lista) - len(scelte)
+    if not scelte:
+        return f"Nessuna versione corretta disponibile per {pkg}: valutare mitigazione o rimozione."
+    testo = f"Aggiornare {pkg} a {max(scelte, key=_chiave_versione)}"
+    return testo + (f" (chiude {len(scelte)} CVE su {len(lista)}; {senza} senza versione corretta)."
+                    if senza else " (chiude tutte le CVE elencate).")
+
+
 def genera_scansione(dati: dict, out: Path) -> tuple[Path, Path]:
     """Scrive out/report.json e out/report.html per una singola scansione. Ritorna i due percorsi."""
     out.mkdir(parents=True, exist_ok=True)
@@ -144,6 +169,7 @@ def _html_scansione(d: dict) -> str:
     gruppi = _gruppi(d["riscontri"])
     dettaglio = "".join(
         f'<div class="r {e(g)}"><h3>{e(pkg)} {e(ver)} — {len(lista)} CVE</h3>'
+        f'<p class="nv">{e(_sintesi(pkg, ver, lista))}</p>'
         '<table><tr><th>Gravità</th><th>CVE</th><th>Corretta</th><th>Azione consigliata</th></tr>'
         + "".join(
             f'<tr><td class="{e(x.get("gravita", ""))}">{e(x.get("gravita", ""))}</td>'

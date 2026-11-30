@@ -46,11 +46,12 @@ certification. See **Limits** below.
 
 ```sh
 # 1. get the code
-git clone <repo-url> luigi && cd luigi
+git clone <repo-url> securedeps && cd securedeps
 
 # 2. scan any project and open the report
 python -m app.luigi scansiona /path/to/your/project --out ./out
 #   -> ./out/report.html, ./out/report.json, ./out/sbom.cyclonedx.json
+#   (./out/.lavoro/ = file di lavoro con percorsi della macchina: NON consegnarlo)
 xdg-open ./out/report.html   # or open it in a browser
 
 # 3. gate the result in CI (exit 1 above the threshold or on a secret; exit 2 if the scan is invalid)
@@ -60,6 +61,10 @@ python -m app.luigi gate --report ./out/report.json --soglia alta
 python -m app.luigi efficacia --out ./out-eff
 #   -> ./out-eff/efficacia.html, ./out-eff/efficacia.json
 ```
+
+**Delivery:** give the customer the root of the `--out` folder only (`report.html`, `report.json`,
+`sbom.cyclonedx.json`). The hidden `.lavoro/` subfolder holds raw scanner output and the working
+database, which contain absolute paths of the machine: keep it internal.
 
 See `esempi/github-actions-security.yml` for a ready-to-adapt GitHub Actions workflow.
 

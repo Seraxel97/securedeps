@@ -1,4 +1,4 @@
-# Prova di riproducibilità — Luigi `scansiona`
+# Prova di riproducibilità — SecureDeps `scansiona`
 
 Verifica che la scansione delle dipendenze funzioni su ecosistemi diversi, con dati riproducibili.
 Strumento: Version: 0.76.2 (DB locale, `--skip-db-update`, nessuna rete). Fixture neutre (nessun dato di terzi).

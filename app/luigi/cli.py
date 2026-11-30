@@ -14,7 +14,7 @@ def _out(args, dati, testo: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="luigi")
+    ap = argparse.ArgumentParser(prog="securedeps")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def nuovo(nome, **kw):

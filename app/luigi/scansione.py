@@ -40,7 +40,11 @@ def _sbom(percorso: str, base: Path) -> dict:
         info["nota"] = "SBOM non generata: output syft non valido"
         return info
     f = base / "sbom.cyclonedx.json"
-    f.write_text(p["testo"], encoding="utf-8")
+    # il componente radice porta il percorso assoluto della macchina: si consegna solo il nome base
+    radice = doc.get("metadata", {}).get("component")
+    if radice:
+        radice["name"] = Path(percorso).name or radice.get("name", "")
+    f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     info.update(versione=_versione_syft(), componenti=len(doc.get("components", [])),
                 file=str(f), disponibile=True, nota="")
     return info
@@ -52,7 +56,7 @@ def _segreti(percorso: str, base: Path) -> dict:
             "nota": "scansione segreti non eseguita: gitleaks non disponibile"}
     if shutil.which("gitleaks") is None:
         return info
-    rep = base / "gitleaks.json"
+    rep = base / ".lavoro" / "gitleaks.json"
     # gitleaks esce con codice 1 quando TROVA segreti: non è un errore. Si legge il file comunque.
     _util.comando(["gitleaks", "dir", percorso, "-f", "json", "-r", str(rep),
                    "--redact", "--no-banner"], timeout=300)
@@ -113,10 +117,12 @@ def esegui(percorso: str, out: str | None = None) -> dict:
     base = (Path(out).expanduser() if out
             else config.percorsi_dati()[1].parent / "scansioni" / quando.strftime("%Y%m%d-%H%M%S"))
     base.mkdir(parents=True, exist_ok=True)
+    lavoro = base / ".lavoro"  # file di lavoro (prove grezze, database): NON si consegnano
+    lavoro.mkdir(exist_ok=True)
     trivy = _util.versioni_trivy()
-    conn = archivio.apri(base / "luigi.sqlite")
+    conn = archivio.apri(lavoro / "luigi.sqlite")
     try:
-        esito = esecutore.esegui(conn, base, config.carica(), "vulnerabilita", percorso=percorso)
+        esito = esecutore.esegui(conn, lavoro, config.carica(), "vulnerabilita", percorso=percorso)
     finally:
         conn.close()
 

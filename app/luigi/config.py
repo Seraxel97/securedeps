@@ -1,4 +1,4 @@
-"""Configurazione: config/luigi.toml con ripiego sui valori predefiniti; percorsi dati."""
+"""Configurazione: config/securedeps.toml con ripiego sui valori predefiniti; percorsi dati."""
 
 from __future__ import annotations
 
@@ -8,21 +8,13 @@ from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[2]
 GRAVITA = ("info", "bassa", "media", "alta", "critica")
-_BASE = {
-    "pesi": {"info": 0, "bassa": 1, "media": 3, "alta": 8, "critica": 20},
-    "tetto": {"default": 30},
-    "freschezza": {"soglia_ore": 48},
-    "salute": {"ram_percent_warn": 90.0, "swap_percent_warn": 80.0},
-    "inventario": {"udp_effimere_sopra": 32768},
-    "vulnerabilita": {"percorso": "/"},
-    "malware": {"percorso": "~"},
-}
+_BASE = {"vulnerabilita": {"percorso": "."}}
 
 
 def carica(percorso: Path | None = None) -> dict:
     cfg = {k: dict(v) for k, v in _BASE.items()}
     try:
-        with open(percorso or RADICE / "config" / "luigi.toml", "rb") as fh:
+        with open(percorso or RADICE / "config" / "securedeps.toml", "rb") as fh:
             for sez, valori in tomllib.load(fh).items():
                 cfg.setdefault(sez, {}).update(valori)
     except (OSError, tomllib.TOMLDecodeError):

@@ -1,4 +1,4 @@
-"""Reparti di Luigi. Interfaccia comune: NOME, disponibile(), raccogli(), normalizza(grezzo, base, cfg).
+"""Reparti di SecureDeps. Interfaccia comune: NOME, disponibile(), raccogli(), normalizza(grezzo, base, cfg).
 
 `raccogli()` -> {parte: {"stato": "ok"|"non_disponibile"|"errore", "testo": str, "nota": str}}
 `normalizza()` è pura: `base` = {parte: testo della prima esecuzione utile} per i confronti (None = nessuna base).
