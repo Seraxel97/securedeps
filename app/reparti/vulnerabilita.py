@@ -42,9 +42,13 @@ def normalizza(grezzo: dict, base=None, cfg=None, kev_ids=frozenset()) -> Risult
         return res
     visti = set()
     for blocco in json.loads(p["testo"]).get("Results") or []:
+        target = blocco.get("Target", "")
         for v in blocco.get("Vulnerabilities") or []:
             cve, pkg = v["VulnerabilityID"], v["PkgName"]
-            ogg = f"{pkg}/{cve}"
+            ver = v.get("InstalledVersion", "?")
+            # dedup per (manifest, pacchetto@versione, CVE): la stessa CVE su versioni/manifest
+            # diversi sono riscontri distinti, non duplicati (monorepo, più requirements.txt)
+            ogg = f"{target}|{pkg}@{ver}/{cve}"
             if ogg in visti:
                 continue
             visti.add(ogg)

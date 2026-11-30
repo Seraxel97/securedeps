@@ -164,6 +164,12 @@ def valuta_gate(report_json: str, soglia: str = "alta", blocca_segreti: bool = T
         raise ValueError("scansione non valida: Trivy non disponibile o scansione delle vulnerabilità non eseguita")
     if blocca_segreti and not scan.get("segreti", {}).get("disponibile"):
         raise ValueError("segreti non valutati: eseguire la scansione con gitleaks, oppure usare --ignora-segreti")
+    # Nulla da analizzare non è "sicuro": se la SBOM è stata generata ma non ha trovato
+    # alcun componente (cartella vuota o manifest non riconosciuti), il gate non può concludere.
+    sbom = scan.get("sbom", {})
+    if sbom.get("disponibile") and sbom.get("componenti", 0) == 0:
+        raise ValueError("scansione non conclusiva: nessun componente/dipendenza analizzato "
+                         "(cartella vuota o manifest non riconosciuti)")
     liv = list(config.GRAVITA)  # info < bassa < media < alta < critica
     idx = liv.index(soglia) if soglia in liv else liv.index("alta")
     rip = d.get("riepilogo", {})

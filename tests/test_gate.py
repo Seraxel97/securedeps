@@ -54,3 +54,25 @@ def test_gate_riepilogo_mancante(tmp_path):
     f = tmp_path / "r.json"
     f.write_text(json.dumps({"scansione": {"trivy": {"disponibile": True}}}), encoding="utf-8")
     assert cli.main(["gate", "--report", str(f), "--soglia", "alta"]) == 2
+
+
+def test_gate_fail_closed_se_nulla_analizzato(tmp_path):
+    # SBOM generata ma 0 componenti (cartella vuota/manifest non riconosciuti): non si può concludere
+    d = {"riepilogo": {"critica": 0, "alta": 0, "media": 0, "bassa": 0, "info": 0, "totale": 0},
+         "scansione": {"trivy": {"disponibile": True},
+                       "segreti": {"disponibile": True, "trovati": 0},
+                       "sbom": {"disponibile": True, "componenti": 0}}}
+    f = tmp_path / "report.json"
+    f.write_text(json.dumps(d), encoding="utf-8")
+    assert cli.main(["gate", "--report", str(f), "--soglia", "alta"]) == 2
+
+
+def test_gate_ok_con_componenti_e_zero_cve(tmp_path):
+    # SBOM con componenti ma nessuna CVE: davvero pulito -> gate passa
+    d = {"riepilogo": {"critica": 0, "alta": 0, "media": 0, "bassa": 0, "info": 0, "totale": 0},
+         "scansione": {"trivy": {"disponibile": True},
+                       "segreti": {"disponibile": True, "trovati": 0},
+                       "sbom": {"disponibile": True, "componenti": 12}}}
+    f = tmp_path / "report.json"
+    f.write_text(json.dumps(d), encoding="utf-8")
+    assert cli.main(["gate", "--report", str(f), "--soglia", "alta"]) == 0
