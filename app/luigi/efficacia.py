@@ -94,21 +94,6 @@ def _scansiona(strumento: str, cartella: Path) -> dict:
     return {"disponibile": True, "nota": "", "cve": parse(p["testo"])}
 
 
-def _versioni_trivy() -> dict:
-    p = _util.comando(["trivy", "--version"], timeout=10)
-    info = {"versione": "", "db": "", "disponibile": p["stato"] == "ok", "nota": p["nota"]}
-    if p["stato"] != "ok":
-        return info
-    righe = p["testo"].splitlines()
-    for i, riga in enumerate(righe):
-        s = riga.strip()
-        if not info["versione"] and s.startswith("Version:"):
-            info["versione"] = s.split(":", 1)[1].strip()
-        if s.startswith("Vulnerability DB"):
-            info["db"] = " ".join(x.strip() for x in righe[i + 1:i + 5] if x.strip())
-    return info
-
-
 def _versioni_grype() -> dict:
     p = _util.comando(["grype", "version"], timeout=10)
     info = {"versione": "", "db": "", "disponibile": p["stato"] == "ok", "nota": p["nota"]}
@@ -166,7 +151,7 @@ def misura() -> dict:
             "pacchetti": [{"pacchetto": p, "versione": v, "cve": sorted(c)}
                           for (p, v), c in VERITA_DI_BASE.items()],
         },
-        "strumenti": {"trivy": _versioni_trivy(), "grype": _versioni_grype()},
+        "strumenti": {"trivy": _util.versioni_trivy(), "grype": _versioni_grype()},
         "recall": recall,
         "accordo": accordo,
         "limiti": list(LIMITI),

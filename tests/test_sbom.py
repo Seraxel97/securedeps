@@ -68,10 +68,11 @@ def test_syft_genera_sbom_e_report(tmp_path, monkeypatch, capsys):
     dati = json.loads((out / "report.json").read_text(encoding="utf-8"))
     assert dati["scansione"]["sbom"]["versione"] == "1.2.3"
     assert dati["scansione"]["sbom"]["componenti"] == 2
-    assert dati["scansione"]["sbom"]["file"] == str(sbom_f)
+    assert dati["scansione"]["sbom"]["file"] == sbom_f.name
 
     html = (out / "report.html").read_text(encoding="utf-8")
-    assert "1.2.3" in html and "2 componenti" in html and str(sbom_f) in html
+    assert "1.2.3" in html and "2 componenti" in html and sbom_f.name in html
+    assert str(sbom_f) not in html
     assert str(sbom_f) in capsys.readouterr().out
 
 

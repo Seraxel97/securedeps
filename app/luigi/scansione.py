@@ -75,22 +75,6 @@ def _segreti(percorso: str, base: Path) -> dict:
     return info
 
 
-def _versioni() -> dict:
-    """Versione di Trivy e del suo database, lette da `trivy --version` (sola lettura)."""
-    p = _util.comando(["trivy", "--version"], timeout=10)
-    info = {"versione": "", "db": "", "disponibile": p["stato"] == "ok", "nota": p["nota"]}
-    if p["stato"] != "ok":
-        return info
-    righe = p["testo"].splitlines()
-    for i, riga in enumerate(righe):
-        s = riga.strip()
-        if not info["versione"] and s.startswith("Version:"):
-            info["versione"] = s.split(":", 1)[1].strip()
-        if s.startswith("Vulnerability DB"):
-            info["db"] = " ".join(x.strip() for x in righe[i + 1:i + 5] if x.strip())
-    return info
-
-
 def _azione_testo(x: dict) -> str:
     return (f"Aggiornare {x['pacchetto']} a {x['fix']}" if x.get("fix")
             else "Nessuna versione corretta: valutare mitigazione o rimozione")
@@ -104,7 +88,7 @@ def esegui(percorso: str, out: str | None = None) -> dict:
     base = (Path(out).expanduser() if out
             else config.percorsi_dati()[1].parent / "scansioni" / quando.strftime("%Y%m%d-%H%M%S"))
     base.mkdir(parents=True, exist_ok=True)
-    trivy = _versioni()
+    trivy = _util.versioni_trivy()
     conn = archivio.apri(base / "luigi.sqlite")
     try:
         esito = esecutore.esegui(conn, base, config.carica(), "vulnerabilita", percorso=percorso)

@@ -38,6 +38,22 @@ def comando(argv: list[str], timeout: int = 30, ok_rc=(0,), env: dict | None = N
     return parte("ok", p.stdout)
 
 
+def versioni_trivy() -> dict:
+    """Versione di Trivy e del suo database, lette da `trivy --version` (sola lettura)."""
+    p = comando(["trivy", "--version"], timeout=10)
+    info = {"versione": "", "db": "", "disponibile": p["stato"] == "ok", "nota": p["nota"]}
+    if p["stato"] != "ok":
+        return info
+    righe = p["testo"].splitlines()
+    for i, riga in enumerate(righe):
+        s = riga.strip()
+        if not info["versione"] and s.startswith("Version:"):
+            info["versione"] = s.split(":", 1)[1].strip()
+        if s.startswith("Vulnerability DB"):
+            info["db"] = " ".join(x.strip() for x in righe[i + 1:i + 5] if x.strip())
+    return info
+
+
 # comando di versione per strumento (solo sola lettura, mai sudo)
 _VERSIONE = {"nmap": ["nmap", "--version"], "osqueryi": ["osqueryi", "--version"], "trivy": ["trivy", "--version"],
              "lynis": ["lynis", "show", "version"], "clamscan": ["clamscan", "--version"], "clamav": ["clamscan", "--version"],

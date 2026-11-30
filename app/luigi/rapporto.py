@@ -45,13 +45,62 @@ CSS = ("body{font:14px/1.5 Georgia,serif;color:#111;background:#fff;max-width:82
        "@media print{body{margin:0;max-width:none}}")
 
 
+def _nome_base(percorso: str) -> str:
+    p = Path(percorso)
+    return p.name or p.anchor or percorso
+
+
+def _sostituisci(obj, vecchio: str, nuovo: str):
+    if isinstance(obj, str):
+        return obj.replace(vecchio, nuovo)
+    if isinstance(obj, list):
+        return [_sostituisci(x, vecchio, nuovo) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _sostituisci(v, vecchio, nuovo) for k, v in obj.items()}
+    return obj
+
+
+def _per_consegna(d: dict) -> dict:
+    """Copia del report senza percorsi assoluti della macchina: nome base e <target> nei comandi."""
+    s = d["scansione"]
+    percorso = s.get("percorso", "")
+    sbom_file = (s.get("sbom") or {}).get("file", "")
+    assoluto = bool(percorso) and Path(percorso).is_absolute() and percorso != "/"
+    pulito = _sostituisci(d, percorso, "<target>") if assoluto else d
+    s2 = dict(pulito["scansione"])
+    s2["percorso"] = _nome_base(percorso)
+    sb = dict(s2.get("sbom") or {})
+    if sbom_file:
+        sb["file"] = _nome_base(sbom_file)
+    s2["sbom"] = sb
+    return {**pulito, "scansione": s2}
+
+
+def _rango(gravita: str) -> int:
+    return ORDINE.index(gravita) if gravita in ORDINE else len(ORDINE)
+
+
+def _gruppi(riscontri: list[dict]) -> list[tuple]:
+    """Raggruppa per pacchetto+versione, ordinati per gravità massima."""
+    gruppi: dict[tuple[str, str], list[dict]] = {}
+    for x in riscontri:
+        gruppi.setdefault((x.get("pacchetto", ""), x.get("versione_installata", "")), []).append(x)
+    out = []
+    for (pkg, ver), lista in gruppi.items():
+        lista.sort(key=lambda x: (_rango(x.get("gravita", "")), x.get("cve", "")))
+        out.append((pkg, ver, lista[0].get("gravita", ""), lista))
+    out.sort(key=lambda t: (_rango(t[2]), t[0], t[1]))
+    return out
+
+
 def genera_scansione(dati: dict, out: Path) -> tuple[Path, Path]:
     """Scrive out/report.json e out/report.html per una singola scansione. Ritorna i due percorsi."""
     out.mkdir(parents=True, exist_ok=True)
+    consegna = _per_consegna(dati)
     j = out / "report.json"
-    j.write_text(json.dumps(dati, ensure_ascii=False, indent=2), encoding="utf-8")
+    j.write_text(json.dumps(consegna, ensure_ascii=False, indent=2), encoding="utf-8")
     h = out / "report.html"
-    h.write_text(_html_scansione(dati), encoding="utf-8")
+    h.write_text(_html_scansione(consegna), encoding="utf-8")
     return j, h
 
 
@@ -77,11 +126,16 @@ def _html_scansione(d: dict) -> str:
         f'<tr><td>{e(str(x.get("regola", "")))}</td><td>{e(str(x.get("file", "")))}</td>'
         f'<td>{e(str(x.get("riga", "")))}</td></tr>' for x in sg.get("reperti", []))
     conta = "".join(f"<tr><td>{g}</td><td>{r.get(g, 0)}</td></tr>" for g in ORDINE)
-    righe = "".join(
-        f'<tr><td class="{e(x["gravita"])}">{e(x["gravita"])}</td><td>{e(x["pacchetto"])}</td>'
-        f'<td>{e(x["cve"])}</td><td>{e(x["versione_installata"])}</td>'
-        f'<td>{e(x["fix"]) or "nessuna"}</td><td>{e(x["azione"])}</td></tr>'
-        for x in d["riscontri"])
+    gruppi = _gruppi(d["riscontri"])
+    dettaglio = "".join(
+        f'<div class="r {e(g)}"><h3>{e(pkg)} {e(ver)} — {len(lista)} CVE</h3>'
+        '<table><tr><th>Gravità</th><th>CVE</th><th>Corretta</th><th>Azione consigliata</th></tr>'
+        + "".join(
+            f'<tr><td class="{e(x.get("gravita", ""))}">{e(x.get("gravita", ""))}</td>'
+            f'<td>{e(x.get("cve", ""))}</td><td>{e(x.get("fix") or "nessuna")}</td>'
+            f'<td>{e(x.get("azione", ""))}</td></tr>' for x in lista)
+        + '</table></div>'
+        for pkg, ver, g, lista in gruppi)
     nota = f'<p class="nv">Nota: {e(s["nota"])}</p>' if s.get("nota") else ""
     corpo = (
         '<h1>Rapporto di scansione vulnerabilità</h1>'
@@ -90,9 +144,7 @@ def _html_scansione(d: dict) -> str:
         f'<h2>Riscontri per gravità ({r.get("totale", 0)} in totale)</h2>'
         f'<table><tr><th>Gravità</th><th>Numero</th></tr>{conta}</table>'
         '<h2>Dettaglio dei riscontri</h2>'
-        + (f'<table><tr><th>Gravità</th><th>Pacchetto</th><th>CVE</th><th>Installata</th>'
-           f'<th>Corretta</th><th>Azione consigliata</th></tr>{righe}</table>'
-           if d["riscontri"] else '<p>Nessun riscontro.</p>')
+        + (dettaglio if gruppi else '<p>Nessun riscontro.</p>')
         + '<h2>Segreti rilevati</h2>'
         + (f'<table><tr><th>Regola</th><th>File</th><th>Riga</th></tr>{seg_righe}</table>'
            '<p class="m">I valori dei segreti non sono mai inclusi nel rapporto.</p>'

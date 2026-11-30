@@ -58,10 +58,16 @@ def test_scansiona_produce_report_json_con_riscontri(tmp_path, monkeypatch, caps
     assert cli.main(["scansiona", str(repo), "--out", str(out)]) == 0
 
     dati = json.loads((out / "report.json").read_text(encoding="utf-8"))
-    assert dati["riepilogo"]["totale"] > 0 and dati["scansione"]["percorso"] == str(repo.resolve())
+    assert dati["riepilogo"]["totale"] > 0 and dati["scansione"]["percorso"] == repo.name
     assert dati["riscontri"] and all({"pacchetto", "cve", "gravita", "fix"} <= set(r) for r in dati["riscontri"])
     assert any(r["fix"] for r in dati["riscontri"])
     assert any("Nessuna versione corretta" in r["azione"] for r in dati["riscontri"])
+    html = (out / "report.html").read_text(encoding="utf-8")
+    report_json = json.dumps(dati)
+    for contenuto in (report_json, html):
+        assert str(repo.resolve()) not in contenuto and "/home/" not in contenuto
+    assert "<target>" in report_json
+    assert ("<target>" in html or "&lt;target&gt;" in html) and repo.name in html
     testo = capsys.readouterr().out
     assert str(repo.resolve()) in testo and str(out / "report.json") in testo
 
@@ -74,6 +80,8 @@ def test_report_html_ha_intestazione_versioni(tmp_path, monkeypatch):
     html = (out / "report.html").read_text(encoding="utf-8")
     assert "9.9.9" in html and "2026-01-01" in html and "Version: 2" in html
     assert "Dati della scansione" in html and "Azione consigliata" in html
+    # raggruppamento per pacchetto, con conteggio delle CVE
+    assert "Django 1.11.0 — 1 CVE" in html and "Flask 0.12.2 — 1 CVE" in html
 
 
 def test_cartella_senza_dipendenze_zero_riscontri(tmp_path, monkeypatch):
