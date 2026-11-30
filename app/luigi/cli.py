@@ -30,6 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     gt.add_argument("--report", required=True)
     gt.add_argument("--soglia", choices=config.GRAVITA, default="alta")
     gt.add_argument("--ignora-segreti", action="store_true")
+    gt.add_argument("--blocca-misconfig", action="store_true")
     args = ap.parse_args(argv)
 
     _, cartella = config.percorsi_dati()
@@ -48,7 +49,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "gate":
         try:
-            res = scansione.valuta_gate(args.report, args.soglia, not args.ignora_segreti)
+            res = scansione.valuta_gate(args.report, args.soglia, not args.ignora_segreti,
+                                         args.blocca_misconfig)
         except ValueError as exc:
             print(f"errore gate: {exc}", file=sys.stderr)
             return 2

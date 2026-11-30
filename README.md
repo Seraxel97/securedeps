@@ -1,7 +1,8 @@
 # SecureDeps — read-only dependency security check-up
 
 SecureDeps scans a code folder or repository for **known vulnerabilities in its dependencies**,
-generates a **CycloneDX SBOM**, scans for **committed secrets** (values always redacted), and
+generates a **CycloneDX SBOM**, scans for **committed secrets** (values always redacted), flags
+**IaC/container misconfigurations** (Dockerfile, Compose, Terraform, Kubernetes), and
 produces a **reproducible report** (JSON + human-readable HTML). It also includes a **CI gate**
 that fails a build above a severity threshold or on a secret, and a quality measurement that
 cross-checks two scanners (which share advisory sources).
@@ -18,6 +19,9 @@ certification. See **Limits** below.
 - A **CycloneDX SBOM** (`sbom.cyclonedx.json`) of the scanned project.
 - A **committed-secret scan** (Gitleaks): the report lists rule/file/line only — the secret value
   is **never** written anywhere in the report.
+- An **IaC/container misconfiguration scan** (`trivy config`): Dockerfile, Docker Compose,
+  Terraform and Kubernetes, reported in a separate section with severity, file and the suggested
+  fix. It relies on Trivy's bundled policies — it is a check-up, **not a compliance audit**.
 - `gate` — a CI command that reads the report and **exits non-zero** above a severity threshold you
   choose, or when a secret is found. It fails *closed*: if the scan did not actually run, the gate
   errors (exit 2) instead of passing.

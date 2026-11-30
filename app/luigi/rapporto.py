@@ -104,6 +104,21 @@ def genera_scansione(dati: dict, out: Path) -> tuple[Path, Path]:
     return j, h
 
 
+def _html_misconfig(mc: dict) -> str:
+    """Sezione misconfigurazioni IaC/container: conteggio per gravità e tabella."""
+    if not mc.get("disponibile"):
+        return f'<p>{e(mc.get("nota") or "misconfigurazioni non valutate")}.</p>'
+    if not mc.get("riscontri"):
+        return "<p>Nessuna misconfigurazione.</p>"
+    rip = mc.get("riepilogo", {})
+    conta = " · ".join(f"{g} {rip.get(g, 0)}" for g in ORDINE)
+    righe = "".join(
+        f'<tr><td class="{e(x["gravita"])}">{e(x["gravita"])}</td><td>{e(x["file"])}</td>'
+        f'<td>{e(x["id"])} — {e(x["titolo"])}</td><td>{e(x["azione"])}</td></tr>' for x in mc["riscontri"])
+    return (f'<p>{mc.get("totale", 0)} in totale: {conta}</p>'
+            f'<table><tr><th>Gravità</th><th>File</th><th>Regola</th><th>Azione consigliata</th></tr>{righe}</table>')
+
+
 def _html_scansione(d: dict) -> str:
     s, r, tr = d["scansione"], d["riepilogo"], d["scansione"]["trivy"]
     sb = s.get("sbom", {})
@@ -149,9 +164,11 @@ def _html_scansione(d: dict) -> str:
         + (f'<table><tr><th>Regola</th><th>File</th><th>Riga</th></tr>{seg_righe}</table>'
            '<p class="m">I valori dei segreti non sono mai inclusi nel rapporto.</p>'
            if seg_righe else f'<p>{e(sg.get("nota") or "scansione segreti non eseguita")}.</p>')
+        + '<h2>Misconfigurazioni (IaC/container)</h2>' + _html_misconfig(s.get("misconfigurazioni") or {})
         + '<h2>Limiti</h2><ul>'
         '<li>Scansione in sola lettura, eseguita senza accesso alla rete e senza aggiornare il database delle vulnerabilità.</li>'
         '<li>Il risultato dipende dalle versioni di Trivy e del suo database indicate sopra.</li>'
+        '<li>Le misconfigurazioni dipendono dalle policy incluse in Trivy: non è un audit di conformità.</li>'
         '<li>Non è una certificazione né un audit di conformità.</li></ul>'
         '<footer>Generato da SecureDeps — strumento di check-up. Rapporto in sola lettura.</footer>')
     return (f'<!doctype html><html lang="it"><head><meta charset="utf-8">'

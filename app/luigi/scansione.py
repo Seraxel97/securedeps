@@ -10,7 +10,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from app.reparti import _util, vulnerabilita
+from app.reparti import _util, configurazione, vulnerabilita
 
 from . import archivio, config, esecutore, rapporto
 
@@ -75,6 +75,31 @@ def _segreti(percorso: str, base: Path) -> dict:
     return info
 
 
+def _misconfig(percorso: str) -> dict:
+    """Misconfigurazioni IaC/container con `trivy config` (offline). Sezione separata dai CVE. Mai eccezioni."""
+    info = {"disponibile": False, "totale": 0, "riepilogo": {g: 0 for g in config.GRAVITA}, "riscontri": [],
+            "nota": "misconfigurazioni non valutate: Trivy non disponibile"}
+    if not configurazione.disponibile():
+        return info
+    grezzo = configurazione.raccogli(percorso)
+    if grezzo["trivy"]["stato"] != "ok":
+        info["nota"] = f"misconfigurazioni non valutate: {grezzo['trivy']['nota']}"
+        return info
+    try:
+        res = configurazione.normalizza(grezzo)
+    except (json.JSONDecodeError, AttributeError):
+        info["nota"] = "misconfigurazioni non valutate: output Trivy non valido"
+        return info
+    for r in sorted(res.riscontri, key=lambda r: (-config.GRAVITA.index(r.gravita), r.oggetto)):
+        file, _, mid = r.oggetto.rpartition("|")
+        info["riepilogo"][r.gravita] += 1
+        info["riscontri"].append({"gravita": r.gravita, "id": mid, "titolo": r.titolo, "file": file,
+                                  "azione": r.azione})
+    info.update(disponibile=True, totale=len(res.riscontri),
+                nota="" if res.riscontri else "nessuna misconfigurazione")
+    return info
+
+
 def _azione_testo(x: dict) -> str:
     return (f"Aggiornare {x['pacchetto']} a {x['fix']}" if x.get("fix")
             else "Nessuna versione corretta: valutare mitigazione o rimozione")
@@ -109,7 +134,10 @@ def esegui(percorso: str, out: str | None = None) -> dict:
         nota = trivy["nota"] or "Trivy non disponibile"
     sbom = _sbom(percorso, base)
     segreti = _segreti(percorso, base)
+    misconfig = _misconfig(percorso)
     comandi = ["trivy --version", shlex.join(vulnerabilita.comando_scan(percorso))]
+    if misconfig["disponibile"]:
+        comandi.append(shlex.join(configurazione.comando_scan(percorso)))
     if sbom["disponibile"]:
         comandi.append(shlex.join(["syft", percorso, "-o", "cyclonedx-json"]))
     if segreti["disponibile"]:
@@ -121,6 +149,7 @@ def esegui(percorso: str, out: str | None = None) -> dict:
             "trivy": {"versione": trivy["versione"], "db": trivy["db"], "disponibile": trivy["disponibile"]},
             "sbom": sbom,
             "segreti": segreti,
+            "misconfigurazioni": misconfig,
             "comandi": comandi,
             "nota": nota,
         },
@@ -145,13 +174,18 @@ def testo(res: dict) -> str:
     seg = res["scansione"].get("segreti", {})
     if seg.get("disponibile"):
         righe.append(f"Segreti: {seg['trovati']}")
+    mc = res["scansione"].get("misconfigurazioni", {})
+    if mc.get("disponibile"):
+        righe.append(f"Misconfigurazioni: {mc['totale']}")
     righe += [f"JSON: {res['report_json']}", f"HTML: {res['report_html']}"]
     return "\n".join(righe)
 
 
-def valuta_gate(report_json: str, soglia: str = "alta", blocca_segreti: bool = True) -> dict:
+def valuta_gate(report_json: str, soglia: str = "alta", blocca_segreti: bool = True,
+                blocca_misconfig: bool = False) -> dict:
     """Legge un report.json di `scansiona` e decide se il gate CI deve fallire.
-    Fallisce se c'è almeno una vulnerabilità di gravità >= soglia, o (se blocca_segreti) almeno un segreto."""
+    Fallisce se c'è almeno una vulnerabilità di gravità >= soglia, o (se blocca_segreti) almeno un segreto,
+    o (se blocca_misconfig, default False) almeno una misconfigurazione di gravità >= soglia."""
     try:
         d = json.loads(Path(report_json).expanduser().read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -175,11 +209,16 @@ def valuta_gate(report_json: str, soglia: str = "alta", blocca_segreti: bool = T
     rip = d.get("riepilogo", {})
     sopra = sum(rip.get(g, 0) for g in liv[idx:])
     segreti = d.get("scansione", {}).get("segreti", {}).get("trovati", 0) if blocca_segreti else 0
+    mc = scan.get("misconfigurazioni", {}) if blocca_misconfig else {}
+    mc_sopra = sum(mc.get("riepilogo", {}).get(g, 0) for g in liv[idx:])
     motivi = []
+    if mc_sopra:
+        motivi.append(f"{mc_sopra} misconfigurazioni di gravità >= {soglia}")
     if sopra:
         motivi.append(f"{sopra} vulnerabilità di gravità >= {soglia}")
     if segreti:
         motivi.append(f"{segreti} segreti rilevati")
-    return {"supera": bool(sopra or segreti), "soglia": soglia,
+    return {"supera": bool(sopra or segreti or mc_sopra), "soglia": soglia,
+            "misconfigurazioni_sopra_soglia": mc_sopra,
             "vulnerabilita_sopra_soglia": sopra, "segreti": segreti,
             "motivo": "; ".join(motivi) if motivi else f"nessun problema di gravità >= {soglia}"}
