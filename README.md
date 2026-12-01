@@ -71,6 +71,27 @@ See `esempi/github-actions-security.yml` for a ready-to-adapt GitHub Actions wor
 A scan uses no network access: Trivy runs with `--skip-db-update`, Syft's and grype's update
 checks are disabled, and Gitleaks works offline — only the pre-downloaded local databases are read.
 
+## Run with Docker (no local tools needed)
+
+You don't have to install Trivy, Syft or Gitleaks yourself: the image bundles them, with the
+vulnerability database baked in so the scan runs offline.
+
+```sh
+# build once
+docker build -t securedeps .
+
+# scan a project: mount it read-only at /work, write the report to ./out
+docker run --rm -v "$PWD":/work:ro -v "$PWD/out":/out securedeps scansiona /work --out /out
+
+# gate the result in CI: exits non-zero above a severity threshold or on a secret
+docker run --rm -v "$PWD/out":/out securedeps gate --report /out/report.json --soglia alta
+```
+
+The container runs as a non-root user and performs a **read-only** check-up. The image covers the
+`scansiona` and `gate` flow (Trivy for CVEs and misconfigurations, Syft for the SBOM, Gitleaks for
+secrets); the `efficacia` command additionally needs grype and is meant for local development, so
+it is not included in the image to keep it small.
+
 ## Reproducibility
 
 Every report records the exact tool versions, database version/date, and the commands used.
