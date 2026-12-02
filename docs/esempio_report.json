@@ -1,0 +1,512 @@
+{
+  "scansione": {
+    "data": "2026-12-01 14:54:12",
+    "percorso": "demo-dipendenze",
+    "trivy": {
+      "versione": "0.76.2",
+      "db": "Version: 2 UpdatedAt: 2026-11-29 12:59:24.917854136 +0000 UTC NextUpdate: 2026-11-30 12:59:24.917853727 +0000 UTC DownloadedAt: 2026-11-29 15:30:51.677372639 +0000 UTC",
+      "disponibile": true
+    },
+    "sbom": {
+      "versione": "1.57.2",
+      "componenti": 12,
+      "file": "sbom.cyclonedx.json",
+      "disponibile": true,
+      "nota": ""
+    },
+    "segreti": {
+      "versione": "8.30.1",
+      "trovati": 1,
+      "reperti": [
+        {
+          "regola": "gitlab-pat",
+          "file": "<target>/vulnerabile/.env",
+          "riga": 2
+        }
+      ],
+      "disponibile": true,
+      "nota": ""
+    },
+    "misconfigurazioni": {
+      "disponibile": true,
+      "totale": 0,
+      "riepilogo": {
+        "info": 0,
+        "bassa": 0,
+        "media": 0,
+        "alta": 0,
+        "critica": 0
+      },
+      "riscontri": [],
+      "nota": "nessuna misconfigurazione"
+    },
+    "comandi": [
+      "trivy --version",
+      "trivy fs --quiet --format json --scanners vuln --skip-db-update <target>",
+      "trivy config --quiet --format json --skip-check-update <target>",
+      "syft <target> -o cyclonedx-json",
+      "gitleaks dir <target> --redact"
+    ],
+    "nota": ""
+  },
+  "riepilogo": {
+    "info": 0,
+    "bassa": 8,
+    "media": 20,
+    "alta": 16,
+    "critica": 6,
+    "totale": 50
+  },
+  "riscontri": [
+    {
+      "gravita": "critica",
+      "pacchetto": "PyYAML",
+      "cve": "CVE-2020-14343",
+      "versione_installata": "3.12",
+      "fix": "5.4",
+      "azione": "Aggiornare PyYAML a 5.4",
+      "titolo": "PyYAML: CVE-2020-14343 PyYAML: incomplete fix for CVE-2020-1747"
+    },
+    {
+      "gravita": "critica",
+      "pacchetto": "PyYAML",
+      "cve": "CVE-2017-18342",
+      "versione_installata": "3.12",
+      "fix": "5.1",
+      "azione": "Aggiornare PyYAML a 5.1",
+      "titolo": "PyYAML: CVE-2017-18342 PyYAML: yaml.load() API could execute arbitrary code"
+    },
+    {
+      "gravita": "critica",
+      "pacchetto": "Django",
+      "cve": "CVE-2025-64459",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.8, 5.1.14, 4.2.26",
+      "azione": "Aggiornare Django a 5.2.8, 5.1.14, 4.2.26",
+      "titolo": "Django: CVE-2025-64459 django: Django SQL injection"
+    },
+    {
+      "gravita": "critica",
+      "pacchetto": "Django",
+      "cve": "CVE-2020-7471",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.28, 2.2.10, 3.0.3",
+      "azione": "Aggiornare Django a 1.11.28, 2.2.10, 3.0.3",
+      "titolo": "Django: CVE-2020-7471 django: potential SQL injection via StringAgg(delimiter)"
+    },
+    {
+      "gravita": "critica",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-19844",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.27, 2.2.9, 3.0.1",
+      "azione": "Aggiornare Django a 1.11.27, 2.2.9, 3.0.1",
+      "titolo": "Django: CVE-2019-19844 Django: crafted email address allows account takeover"
+    },
+    {
+      "gravita": "critica",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-14234",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.23, 2.1.11, 2.2.4",
+      "azione": "Aggiornare Django a 1.11.23, 2.1.11, 2.2.4",
+      "titolo": "Django: CVE-2019-14234 Django: SQL injection possibility in key and index lookups for JSONField/HStoreField"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "requests",
+      "cve": "CVE-2018-18074",
+      "versione_installata": "2.19.1",
+      "fix": "2.20.0",
+      "azione": "Aggiornare requests a 2.20.0",
+      "titolo": "requests: CVE-2018-18074 python-requests: Redirect from HTTPS to HTTP does not remove Authorization header"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Jinja2",
+      "cve": "CVE-2019-10906",
+      "versione_installata": "2.8",
+      "fix": "2.10.1",
+      "azione": "Aggiornare Jinja2 a 2.10.1",
+      "titolo": "Jinja2: CVE-2019-10906 python-jinja2: str.format_map allows sandbox escape"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Jinja2",
+      "cve": "CVE-2016-10745",
+      "versione_installata": "2.8",
+      "fix": "2.8.1",
+      "azione": "Aggiornare Jinja2 a 2.8.1",
+      "titolo": "Jinja2: CVE-2016-10745 python-jinja2: Sandbox escape due to information disclosure via str.format"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Flask",
+      "cve": "CVE-2023-30861",
+      "versione_installata": "0.12.2",
+      "fix": "2.3.2, 2.2.5",
+      "azione": "Aggiornare Flask a 2.3.2, 2.2.5",
+      "titolo": "Flask: CVE-2023-30861 flask: Possible disclosure of permanent session cookie due to missing Vary: Cookie header"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Flask",
+      "cve": "CVE-2019-1010083",
+      "versione_installata": "0.12.2",
+      "fix": "1.0",
+      "azione": "Aggiornare Flask a 1.0",
+      "titolo": "Flask: CVE-2019-1010083 python-flask: unexpected memory usage can lead to denial of service via crafted encoded JSON dat"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Flask",
+      "cve": "CVE-2018-1000656",
+      "versione_installata": "0.12.2",
+      "fix": "0.12.3",
+      "azione": "Aggiornare Flask a 0.12.3",
+      "titolo": "Flask: CVE-2018-1000656 python-flask: Denial of Service via crafted JSON file"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-15307",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.17, 6.0.8",
+      "azione": "Aggiornare Django a 5.2.17, 6.0.8",
+      "titolo": "Django: CVE-2026-15307 django: Django: Remote code execution via GeoDjango spatial lookups"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2025-64458",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.8, 5.1.14, 4.2.26",
+      "azione": "Aggiornare Django a 5.2.8, 5.1.14, 4.2.26",
+      "titolo": "Django: CVE-2025-64458 Django: Denial-of-service vulnerability in Django on Windows"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2025-57833",
+      "versione_installata": "1.11.0",
+      "fix": "4.2.24, 5.1.12, 5.2.6",
+      "azione": "Aggiornare Django a 4.2.24, 5.1.12, 5.2.6",
+      "titolo": "Django: CVE-2025-57833 django: Django SQL injection in FilteredRelation column aliases"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2022-36359",
+      "versione_installata": "1.11.0",
+      "fix": "3.2.15, 4.0.7",
+      "azione": "Aggiornare Django a 3.2.15, 4.0.7",
+      "titolo": "Django: CVE-2022-36359 An issue was discovered in the HTTP FileResponse class in Django 3.2 b ..."
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2020-9402",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.29, 2.2.11, 3.0.4",
+      "azione": "Aggiornare Django a 1.11.29, 2.2.11, 3.0.4",
+      "titolo": "Django: CVE-2020-9402 django: potential SQL injection via \"tolerance\" parameter in GIS functions and aggregates on Oracl"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-6975",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.19, 2.0.11, 2.1.6",
+      "azione": "Aggiornare Django a 1.11.19, 2.0.11, 2.1.6",
+      "titolo": "Django: CVE-2019-6975 python-django: memory exhaustion in django.utils.numberformat.format()"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-3498",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.18, 2.0.10, 2.1.5",
+      "azione": "Aggiornare Django a 1.11.18, 2.0.10, 2.1.5",
+      "titolo": "Django: CVE-2019-3498 python-django: Content spoofing via URL path in default 404 page"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-14235",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.23, 2.1.11, 2.2.4",
+      "azione": "Aggiornare Django a 1.11.23, 2.1.11, 2.2.4",
+      "titolo": "Django: CVE-2019-14235 Django: Potential memory exhaustion in django.utils.encoding.uri_to_iri()"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-14233",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.23, 2.1.11, 2.2.4",
+      "azione": "Aggiornare Django a 1.11.23, 2.1.11, 2.2.4",
+      "titolo": "Django: CVE-2019-14233 Django: the behavior of the underlying HTMLParser leading to DoS"
+    },
+    {
+      "gravita": "alta",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-14232",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.23, 2.1.11, 2.2.4",
+      "azione": "Aggiornare Django a 1.11.23, 2.1.11, 2.2.4",
+      "titolo": "Django: CVE-2019-14232 Django: backtracking in a regular expression in django.utils.text.Truncator leads to DoS"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "requests",
+      "cve": "CVE-2026-25645",
+      "versione_installata": "2.19.1",
+      "fix": "2.33.0",
+      "azione": "Aggiornare requests a 2.33.0",
+      "titolo": "requests: CVE-2026-25645 requests: Requests: Security bypass due to predictable temporary file creation"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "requests",
+      "cve": "CVE-2024-47081",
+      "versione_installata": "2.19.1",
+      "fix": "2.32.4",
+      "azione": "Aggiornare requests a 2.32.4",
+      "titolo": "requests: CVE-2024-47081 requests: Requests vulnerable to .netrc credentials leak via malicious URLs"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "requests",
+      "cve": "CVE-2024-35195",
+      "versione_installata": "2.19.1",
+      "fix": "2.32.0",
+      "azione": "Aggiornare requests a 2.32.0",
+      "titolo": "requests: CVE-2024-35195 requests: subsequent requests to the same host ignore cert verification"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "requests",
+      "cve": "CVE-2023-32681",
+      "versione_installata": "2.19.1",
+      "fix": "2.31.0",
+      "azione": "Aggiornare requests a 2.31.0",
+      "titolo": "requests: CVE-2023-32681 python-requests: Unintended leak of Proxy-Authorization header"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Jinja2",
+      "cve": "CVE-2025-27516",
+      "versione_installata": "2.8",
+      "fix": "3.1.6",
+      "azione": "Aggiornare Jinja2 a 3.1.6",
+      "titolo": "Jinja2: CVE-2025-27516 jinja2: Jinja sandbox breakout through attr filter selecting format method"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Jinja2",
+      "cve": "CVE-2024-56326",
+      "versione_installata": "2.8",
+      "fix": "3.1.5",
+      "azione": "Aggiornare Jinja2 a 3.1.5",
+      "titolo": "Jinja2: CVE-2024-56326 jinja2: Jinja has a sandbox breakout through indirect reference to format method"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Jinja2",
+      "cve": "CVE-2024-34064",
+      "versione_installata": "2.8",
+      "fix": "3.1.4",
+      "azione": "Aggiornare Jinja2 a 3.1.4",
+      "titolo": "Jinja2: CVE-2024-34064 jinja2: accepts keys containing non-attribute characters"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Jinja2",
+      "cve": "CVE-2024-22195",
+      "versione_installata": "2.8",
+      "fix": "3.1.3",
+      "azione": "Aggiornare Jinja2 a 3.1.3",
+      "titolo": "Jinja2: CVE-2024-22195 jinja2: HTML attribute injection when passing user input as keys to xmlattr filter"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Jinja2",
+      "cve": "CVE-2020-28493",
+      "versione_installata": "2.8",
+      "fix": "2.11.3",
+      "azione": "Aggiornare Jinja2 a 2.11.3",
+      "titolo": "Jinja2: CVE-2020-28493 python-jinja2: ReDoS vulnerability in the urlize filter"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-53878",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.16, 6.0.7",
+      "azione": "Aggiornare Django a 5.2.16, 6.0.7",
+      "titolo": "Django: CVE-2026-53878 django: Django: HTTP header injection via DomainNameValidator accepting newlines"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-53877",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.16, 6.0.7",
+      "azione": "Aggiornare Django a 5.2.16, 6.0.7",
+      "titolo": "Django: CVE-2026-53877 django: Django: Information disclosure via heap buffer over-read in GDALRaster"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-15830",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.17, 6.0.8, 6.1.1",
+      "azione": "Aggiornare Django a 5.2.17, 6.0.8, 6.1.1",
+      "titolo": "Django: CVE-2026-15830 django: Django: Denial of Service via parsing deeply nested geometry collections"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2025-48432",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.2, 5.1.10, 4.2.22",
+      "azione": "Aggiornare Django a 5.2.2, 5.1.10, 4.2.22",
+      "titolo": "Django: CVE-2025-48432 django: Django Path Injection Vulnerability"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2024-45231",
+      "versione_installata": "1.11.0",
+      "fix": "5.1.1, 5.0.9, 4.2.16",
+      "azione": "Aggiornare Django a 5.1.1, 5.0.9, 4.2.16",
+      "titolo": "Django: CVE-2024-45231 python-django: Potential user email enumeration via response status on password reset"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2021-33203",
+      "versione_installata": "1.11.0",
+      "fix": "2.2.24, 3.1.12, 3.2.4",
+      "azione": "Aggiornare Django a 2.2.24, 3.1.12, 3.2.4",
+      "titolo": "Django: CVE-2021-33203 django: Potential directory traversal via ``admindocs``"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-12781",
+      "versione_installata": "1.11.0",
+      "fix": "2.1.10, 2.2.3, 1.11.22",
+      "azione": "Aggiornare Django a 2.1.10, 2.2.3, 1.11.22",
+      "titolo": "Django: CVE-2019-12781 Django: Incorrect HTTP detection with reverse-proxy connecting via HTTPS"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2019-12308",
+      "versione_installata": "1.11.0",
+      "fix": "1.11.21, 2.1.9, 2.2.2",
+      "azione": "Aggiornare Django a 1.11.21, 2.1.9, 2.2.2",
+      "titolo": "Django: CVE-2019-12308 django: missing URL validation by AdminURLFieldWidget leads to generation of clickable unsafe Jav"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2018-7536",
+      "versione_installata": "1.11.0",
+      "fix": "2.0.3, 1.11.11, 1.8.19",
+      "azione": "Aggiornare Django a 2.0.3, 1.11.11, 1.8.19",
+      "titolo": "Django: CVE-2018-7536 django: Catastrophic backtracking in regular expressions via 'urlize' and 'urlizetrunc'"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2018-14574",
+      "versione_installata": "1.11.0",
+      "fix": "2.0.8, 1.11.15",
+      "azione": "Aggiornare Django a 2.0.8, 1.11.15",
+      "titolo": "Django: CVE-2018-14574 django: Open redirect possibility in CommonMiddleware"
+    },
+    {
+      "gravita": "media",
+      "pacchetto": "Django",
+      "cve": "CVE-2017-12794",
+      "versione_installata": "1.11.0",
+      "fix": "1.10.8, 1.11.5",
+      "azione": "Aggiornare Django a 1.10.8, 1.11.5",
+      "titolo": "Django: CVE-2017-12794 python-django: Possible XSS in traceback section of technical 500 debug page"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Flask",
+      "cve": "CVE-2026-27205",
+      "versione_installata": "3.1.0",
+      "fix": "3.1.3",
+      "azione": "Aggiornare Flask a 3.1.3",
+      "titolo": "Flask: CVE-2026-27205 flask: Flask: Information disclosure via improper caching of session data"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Flask",
+      "cve": "CVE-2026-27205",
+      "versione_installata": "0.12.2",
+      "fix": "3.1.3",
+      "azione": "Aggiornare Flask a 3.1.3",
+      "titolo": "Flask: CVE-2026-27205 flask: Flask: Information disclosure via improper caching of session data"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Flask",
+      "cve": "CVE-2025-47278",
+      "versione_installata": "3.1.0",
+      "fix": "3.1.1",
+      "azione": "Aggiornare Flask a 3.1.1",
+      "titolo": "Flask: CVE-2025-47278 flask: Flask Session Signing Fallback Key Vulnerability"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-8404",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.15, 6.0.6",
+      "azione": "Aggiornare Django a 5.2.15, 6.0.6",
+      "titolo": "Django: CVE-2026-8404 Django: Django: Information disclosure due to improper handling of Cache-Control directives"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-6873",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.15, 6.0.6",
+      "azione": "Aggiornare Django a 5.2.15, 6.0.6",
+      "titolo": "Django: CVE-2026-6873 python-django: Django: Information disclosure via non-injective cookie salt derivation"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-48588",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.16, 6.0.7",
+      "azione": "Aggiornare Django a 5.2.16, 6.0.7",
+      "titolo": "Django: CVE-2026-48588 django: Django: Information disclosure due to improper caching of Set-Cookie responses"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Django",
+      "cve": "CVE-2026-48587",
+      "versione_installata": "1.11.0",
+      "fix": "5.2.15, 6.0.6",
+      "azione": "Aggiornare Django a 5.2.15, 6.0.6",
+      "titolo": "Django: CVE-2026-48587 django: Django: Information disclosure via improper handling of Vary header whitespace"
+    },
+    {
+      "gravita": "bassa",
+      "pacchetto": "Django",
+      "cve": "CVE-2018-7537",
+      "versione_installata": "1.11.0",
+      "fix": "2.0.3, 1.11.11, 1.8.19",
+      "azione": "Aggiornare Django a 2.0.3, 1.11.11, 1.8.19",
+      "titolo": "Django: CVE-2018-7537 django: Catastrophic backtracking in regular expressions via 'truncatechars_html' and 'truncatewor"
+    }
+  ]
+}
