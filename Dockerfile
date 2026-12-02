@@ -44,6 +44,12 @@ ENV HOME=/home/scanner \
 # DB delle vulnerabilità scaricato ora (come scanner), così lo scan gira senza rete.
 RUN trivy fs --download-db-only --cache-dir "$TRIVY_CACHE_DIR"
 
+# Entrypoint della GitHub Action: copiato in fondo per non invalidare il layer
+# del DB. Arriva già con il bit eseguibile (0755) e world-readable, così l'utente
+# scanner può eseguirlo pur essendo di proprietà di root. Usato solo quando
+# action.yml lo imposta come entrypoint; l'uso da CLI resta su ENTRYPOINT qui sotto.
+COPY entrypoint.sh /entrypoint.sh
+
 WORKDIR /work
 ENTRYPOINT ["python", "-m", "app.luigi"]
 CMD ["--help"]

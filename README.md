@@ -92,6 +92,38 @@ The container runs as a non-root user and performs a **read-only** check-up. The
 secrets); the `efficacia` command additionally needs grype and is meant for local development, so
 it is not included in the image to keep it small.
 
+## Use as a GitHub Action
+
+The repository ships an `action.yml`, so you can run the check-up in CI with one step — no manual
+scanner install. Add it to a workflow in the repository you want to protect:
+
+```yaml
+name: Security check-up
+on: [push, pull_request]
+jobs:
+  securedeps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: scan
+        uses: Seraxel97/securedeps@v1
+        with:
+          path: .
+          soglia: alta            # info | bassa | media | alta | critica
+          fail-on-findings: true  # fail the build above the threshold or on a secret
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: securedeps-report
+          path: ${{ steps.scan.outputs.report-dir }}   # use the output, not a hard-coded path
+```
+
+The action runs as a non-root user, so GitHub's workspace (owned by a different uid) is not writable
+by it; the report is therefore written under the job's persistent `$HOME` and its location is
+exposed as the **`report-dir`** output. Always upload from `${{ steps.<id>.outputs.report-dir }}`
+(the action also exposes `report-json` and `report-html`). `v1` builds the image from the Dockerfile
+on first use; once the image is published to a registry, the action can point at it to start faster.
+
 ## Reproducibility
 
 Every report records the exact tool versions, database version/date, and the commands used.

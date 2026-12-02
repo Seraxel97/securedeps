@@ -1,0 +1,56 @@
+# GitHub Action di SecureDeps: check-up di sicurezza delle dipendenze in CI.
+# Uso nel workflow del repository da proteggere:
+#
+#   - uses: actions/checkout@v4
+#   - uses: Seraxel97/securedeps@v1
+#     with:
+#       path: .
+#       soglia: alta
+#   - uses: actions/upload-artifact@v4
+#     with: { name: securedeps-report, path: securedeps-out }
+#
+# È read-only: non modifica, installa né sfrutta nulla nel repository analizzato.
+name: "SecureDeps dependency check-up"
+description: "Scansiona le dipendenze (CVE), genera una SBOM, cerca segreti committati e blocca la build sopra una soglia di gravità. Read-only."
+author: "Samuele Losio"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  path:
+    description: "Cartella da scansionare (relativa al repository)."
+    required: false
+    default: "."
+  soglia:
+    description: "Soglia del gate: info | bassa | media | alta | critica."
+    required: false
+    default: "alta"
+  fail-on-findings:
+    description: "Se 'true', fallisce la build sopra la soglia o su un segreto trovato."
+    required: false
+    default: "true"
+  output-dir:
+    description: "Cartella dove scrivere i report (report.json, report.html, SBOM)."
+    required: false
+    default: "securedeps-out"
+
+outputs:
+  report-dir:
+    description: "Cartella che contiene report.json, report.html e la SBOM."
+  report-json:
+    description: "Percorso del report in formato JSON."
+  report-html:
+    description: "Percorso del report in formato HTML leggibile."
+
+runs:
+  using: "docker"
+  # v1 costruisce l'immagine dal Dockerfile (autosufficiente, DB incluso).
+  # Dopo la pubblicazione su GHCR si può puntare a docker://ghcr.io/... per partire più in fretta.
+  image: "Dockerfile"
+  entrypoint: "/entrypoint.sh"
+  args:
+    - ${{ inputs.path }}
+    - ${{ inputs.soglia }}
+    - ${{ inputs.fail-on-findings }}
+    - ${{ inputs.output-dir }}
