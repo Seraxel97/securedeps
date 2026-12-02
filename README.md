@@ -1,5 +1,9 @@
 # SecureDeps — read-only dependency security check-up
 
+[![Latest release](https://img.shields.io/github/v/release/Seraxel97/securedeps)](https://github.com/Seraxel97/securedeps/releases)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+![Read-only](https://img.shields.io/badge/scan-read--only-brightgreen)
+
 SecureDeps scans a code folder or repository for **known vulnerabilities in its dependencies**,
 generates a **CycloneDX SBOM**, scans for **committed secrets** (values always redacted), flags
 **IaC/container misconfigurations** (Dockerfile, Compose, Terraform, Kubernetes), and
